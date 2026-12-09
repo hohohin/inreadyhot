@@ -1,5 +1,7 @@
 FROM node:20-alpine AS base
 WORKDIR /app
+ARG NPM_REGISTRY=https://registry.npmmirror.com
+ENV COREPACK_NPM_REGISTRY=${NPM_REGISTRY} npm_config_registry=${NPM_REGISTRY}
 RUN corepack enable pnpm
 ENV NEXT_TELEMETRY_DISABLED=1
 
