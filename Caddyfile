@@ -1,0 +1,13 @@
+:80 {
+	@api path /api/* /health
+	handle @api {
+		reverse_proxy backend:8000
+	}
+	handle_path /media/* {
+		root * /srv/media
+		file_server
+	}
+	handle {
+		reverse_proxy web:3000
+	}
+}

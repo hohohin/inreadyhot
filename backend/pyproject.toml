@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "trend-radar-backend"
+version = "0.1.0"
+description = "团队半日热点雷达 REST API"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi", "uvicorn[standard]", "sqlalchemy[asyncio]>=2.0,<2.1", "asyncpg",
+    "aiosqlite", "alembic>=1.16", "pydantic>=2.0", "pydantic-settings", "PyJWT",
+    "httpx", "APScheduler>=3,<4", "python-multipart",
+]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-asyncio", "respx", "ruff"]
+
+[tool.setuptools.packages.find]
+include = ["app*"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
