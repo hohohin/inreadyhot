@@ -16,6 +16,7 @@ from .scoring import (
 __all__ = [
     "MAX_AI_ITEMS_PER_BATCH",
     "AIPipeline",
+    "HalfDayPipeline",
     "compute_norm_scores",
     "compute_outlier",
     "compute_velocity",
@@ -25,8 +26,18 @@ __all__ = [
     "is_trending_eligible",
     "on_batch_complete",
     "render_markdown",
+    "run_half_day_batch",
     "score_batch",
     "select_funnel_candidates",
     "select_lazy_baseline_candidates",
     "select_selective_retrack_ids",
 ]
+
+
+def __getattr__(name):
+    # Adapters import services.scoring during their own initialization.
+    if name in {"HalfDayPipeline", "run_half_day_batch"}:
+        from . import pipeline
+
+        return getattr(pipeline, name)
+    raise AttributeError(name)
