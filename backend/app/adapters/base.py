@@ -4,9 +4,9 @@ from abc import ABC, abstractmethod
 from collections.abc import Awaitable, Callable, Mapping
 from datetime import date
 from threading import Lock
-from typing import TypeVar
 
 import httpx
+
 from app.engine import (
     CreatorPostSummary,
     EngineConfig,
@@ -18,8 +18,6 @@ from app.services.scoring import compute_weighted_engagement
 
 MAX_SEARCH_PAGES_PER_KEYWORD = 2
 logger = logging.getLogger(__name__)
-T = TypeVar("T")
-K = TypeVar("K")
 
 
 class BudgetExhaustedError(RuntimeError):
@@ -88,7 +86,7 @@ def _account_budget(api_key: str, daily_cap: int) -> ApiCallBudget:
         return budget
 
 
-async def run_isolated_tasks(
+async def run_isolated_tasks[K, T](
     tasks: Mapping[K, Awaitable[T]],
 ) -> tuple[dict[K, T], dict[K, Exception]]:
     values = await asyncio.gather(*tasks.values(), return_exceptions=True)

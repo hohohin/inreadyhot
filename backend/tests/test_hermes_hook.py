@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, Mock
 
 import httpx
 import pytest
+
 from app.engine import DigestPayload, EngineConfig
 from app.services.hermes_hook import on_batch_complete, render_markdown
 

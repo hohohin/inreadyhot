@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 import httpx
 import pytest
 import pytest_asyncio
+
 from app.engine import (
     AIStatus,
     EngineConfig,

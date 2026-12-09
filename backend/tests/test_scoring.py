@@ -2,6 +2,7 @@ from datetime import UTC, datetime, timedelta
 from math import expm1
 
 import pytest
+
 from app.engine import EngineConfig, Platform, ScoredItem, SnapshotInput
 from app.services.scoring import (
     compute_norm_scores,

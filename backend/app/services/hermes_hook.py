@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 from weakref import WeakValueDictionary
 
 import httpx
+
 from app.engine import ContentType, DigestPayload, EngineConfig, Platform
 
 NICHES = {"jewelry": "首饰", "aroma": "香薰", "pet_non_food": "宠物用品(非食品)"}

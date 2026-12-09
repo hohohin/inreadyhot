@@ -10,6 +10,7 @@ from itertools import zip_longest
 from urllib.parse import urljoin
 
 import httpx
+
 from app.engine import (
     AIStatus,
     AnalysisResult,

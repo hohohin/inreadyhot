@@ -9,6 +9,7 @@ from threading import Lock
 from typing import Protocol
 
 import httpx
+
 from app.engine import ContentType, EngineConfig, NormalizedContent, Platform
 
 logger = logging.getLogger(__name__)

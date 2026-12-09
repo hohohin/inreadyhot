@@ -7,6 +7,9 @@ from unittest.mock import AsyncMock
 import httpx
 import pytest
 import pytest_asyncio
+from pydantic import ValidationError
+from pydantic_core import PydanticSerializationError
+
 from app.adapters import (
     AdapterRegistry,
     ApiCallBudget,
@@ -34,8 +37,6 @@ from app.engine import (
     SnapshotInput,
     SourceType,
 )
-from pydantic import ValidationError
-from pydantic_core import PydanticSerializationError
 
 BIG = 1928374655647382910
 API = "https://tikhub.test/api/v1"
