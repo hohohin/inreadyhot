@@ -1,11 +1,32 @@
+import json
 from functools import lru_cache
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field, SecretStr, TypeAdapter, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import (
+    BaseModel,
+    Field,
+    SecretStr,
+    TypeAdapter,
+    ValidationError,
+    field_validator,
+    model_validator,
+)
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 from app.engine import EngineConfig
+
+DEFAULT_CORS_ORIGINS = ["http://localhost:3000", "http://127.0.0.1:3000"]
+
+
+def _unwrap_matching_quotes(raw: str) -> str:
+    """Strip outer whitespace and one layer of matching outer single/double quotes."""
+    value = raw.strip()
+    if len(value) >= 2 and (
+        (value[0] == "'" and value[-1] == "'") or (value[0] == '"' and value[-1] == '"')
+    ):
+        return value[1:-1].strip()
+    return value
 
 
 class TeamUser(BaseModel):
@@ -27,6 +48,7 @@ class Settings(BaseSettings):
         env_file=Path(__file__).resolve().parents[2] / ".env",
         env_file_encoding="utf-8",
         extra="ignore",
+        hide_input_in_errors=True,
     )
 
     database_url: str = "sqlite+aiosqlite:///./trend_radar.db"
@@ -40,7 +62,7 @@ class Settings(BaseSettings):
     pipeline_mock_mode: bool = False
     media_storage_dir: str = "./media_storage"
     dashboard_public_url: str = "http://localhost:3000"
-    cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
+    cors_origins: Annotated[list[str], NoDecode] = DEFAULT_CORS_ORIGINS
     tikhub_api_key: str = Field(default="", repr=False)
     tikhub_base_url: str = "https://api.tikhub.io"
     max_search_pages_per_keyword: int = Field(default=2, ge=0)
@@ -83,10 +105,43 @@ class Settings(BaseSettings):
             dashboard_base_url=self.dashboard_public_url,
         )
 
+    @field_validator("cors_origins", mode="before")
+    @classmethod
+    def parse_cors_origins(cls, v):
+        if isinstance(v, (list, tuple)):
+            return [str(x).strip() for x in v if str(x).strip()]
+        if isinstance(v, str):
+            s = _unwrap_matching_quotes(v)
+            if not s:
+                return list(DEFAULT_CORS_ORIGINS)
+            if s.startswith("["):
+                parsed = json.loads(s)
+                if not isinstance(parsed, list) or not all(isinstance(x, str) for x in parsed):
+                    raise ValueError("CORS_ORIGINS JSON 必须是字符串数组")
+                return [x.strip() for x in parsed if x.strip()]
+            return [x.strip() for x in s.split(",") if x.strip()]
+        return v
+
+    @field_validator("team_users_json", mode="before")
+    @classmethod
+    def normalize_team_users_json(cls, v):
+        if v is None:
+            return None
+        if isinstance(v, str):
+            return _unwrap_matching_quotes(v) or None
+        return v
+
     @property
     def team_users(self) -> list[TeamUser]:
         if self.team_users_json:
-            return TypeAdapter(list[TeamUser]).validate_json(self.team_users_json)
+            try:
+                return TypeAdapter(list[TeamUser]).validate_json(self.team_users_json)
+            except (ValidationError, ValueError):
+                raise ValueError(
+                    "TEAM_USERS_JSON 配置无效，请提供合法的 JSON 数组，例如："
+                    '[{"username":"admin","password":"your-password",'
+                    '"display_name":"管理员","role":"admin"}]'
+                ) from None
         return DEFAULT_USERS
 
     @model_validator(mode="after")
