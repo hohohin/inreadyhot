@@ -35,6 +35,23 @@ Invoke-RestMethod http://localhost/health
 
 浏览器访问 `http://localhost`。PostgreSQL 就绪后，后端会先升级数据库再提供 API。数据库与媒体使用独立命名卷。单独调试本轨道可运行 `docker compose up --build -d backend`，随后用 `docker compose exec backend python -c "import httpx; print(httpx.get('http://localhost:8000/health').json())"` 检查服务。只有 Caddy 向宿主机发布端口。
 
+### 零成本公网部署（一键脚本）
+
+无需云服务器或域名，可通过内网穿透把本地 PC / NAS 暴露为 HTTPS 看板。详见 [免费部署指南](docs/free_deployment.md)，或直接使用一键脚本 [`.\scripts\deploy-free.ps1`](scripts/deploy-free.ps1)：
+
+```powershell
+# 1 分钟免账号临时公网地址（quick-tunnel）
+.\scripts\deploy-free.ps1 -Mode quick-tunnel -Build
+
+# 3 分钟永久公网 HTTPS（tailscale-funnel，需先配置 TS_AUTHKEY）
+.\scripts\deploy-free.ps1 -Mode tailscale-funnel -Build
+
+# 停止全部服务与隧道
+.\scripts\deploy-free.ps1 -Down
+```
+
+可选模式：`quick-tunnel`、`tailscale-funnel`、`tailscale-private`、`cloudflare-tunnel`、`local`。
+
 ## 本地测试账号
 
 | 用户名 | 密码 | 显示名 | 角色 |
